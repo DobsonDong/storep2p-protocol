@@ -1,0 +1,11 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+本仓库中的协议规范与文档（SPEC.md、README.md、ROADMAP.md、GOVERNANCE.md、
+CONTRIBUTING.md、docs/ 目录下的文档内容）采用 CC BY 4.0 许可协议。
+
+你可以自由地共享和改编这些文档，包括商业目的，条件是保留署名
+（StoreP2P Contributors）并注明是否做了修改。
+
+协议全文：https://creativecommons.org/licenses/by/4.0/legalcode
+
+代码、JSON Schema 与示例数据另见 LICENSE（MIT）。

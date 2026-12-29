@@ -1,0 +1,131 @@
+[
+  {
+    "event_id": "evt_0001",
+    "co_id": "sha256:1111...",
+    "type": "create",
+    "from_state": "None",
+    "to_state": "Draft",
+    "actor_did": "did:opc:merchant:7f3a...",
+    "timestamp": "2026-12-29T10:00:00+08:00",
+    "payload_hash": "sha256:aaaa...",
+    "prev_event_hash": "sha256:1111...",
+    "seq": 1,
+    "signature": {
+      "alg": "Ed25519",
+      "value": "base64sig1..."
+    }
+  },
+  {
+    "event_id": "evt_0002",
+    "co_id": "sha256:1111...",
+    "type": "quote",
+    "from_state": "Draft",
+    "to_state": "Quoted",
+    "actor_did": "did:opc:node:91c2...",
+    "timestamp": "2026-12-29T11:30:00+08:00",
+    "payload_hash": "sha256:bbbb...",
+    "prev_event_hash": "sha256:evt0001hash...",
+    "seq": 2,
+    "mandate_ref": "mandate:sha256:cccc...",
+    "signature": {
+      "alg": "SM2",
+      "value": "base64sig2..."
+    }
+  },
+  {
+    "event_id": "evt_0003",
+    "co_id": "sha256:1111...",
+    "type": "confirm",
+    "from_state": "Quoted",
+    "to_state": "Confirmed",
+    "actor_did": "did:opc:merchant:7f3a...",
+    "timestamp": "2026-12-29T12:05:00+08:00",
+    "payload_hash": "sha256:dddd...",
+    "prev_event_hash": "sha256:evt0002hash...",
+    "seq": 3,
+    "signature": {
+      "alg": "Ed25519",
+      "value": "base64sig3..."
+    }
+  },
+  {
+    "event_id": "evt_0004",
+    "co_id": "sha256:1111...",
+    "type": "lock",
+    "from_state": "Confirmed",
+    "to_state": "Locked",
+    "actor_did": "did:opc:psp:channelA",
+    "timestamp": "2026-12-29T12:05:30+08:00",
+    "payload_hash": "sha256:eeee...",
+    "prev_event_hash": "sha256:evt0003hash...",
+    "seq": 4,
+    "signature": {
+      "alg": "Ed25519",
+      "value": "base64sig4..."
+    }
+  },
+  {
+    "event_id": "evt_0005",
+    "co_id": "sha256:1111...",
+    "type": "start",
+    "from_state": "Locked",
+    "to_state": "InProgress",
+    "actor_did": "did:opc:node:91c2...",
+    "timestamp": "2026-12-30T09:05:00+08:00",
+    "payload_hash": "sha256:1234...",
+    "prev_event_hash": "sha256:evt0004hash...",
+    "seq": 5,
+    "signature": {
+      "alg": "Ed25519",
+      "value": "base64sig5..."
+    }
+  },
+  {
+    "event_id": "evt_0006",
+    "co_id": "sha256:1111...",
+    "type": "submit_evidence",
+    "from_state": "InProgress",
+    "to_state": "EvidenceSubmitted",
+    "actor_did": "did:opc:node:91c2...",
+    "timestamp": "2027-01-05T17:40:00+08:00",
+    "payload_hash": "sha256:ffff...",
+    "prev_event_hash": "sha256:evt0005hash...",
+    "seq": 6,
+    "signature": {
+      "alg": "Ed25519",
+      "value": "base64sig6..."
+    }
+  },
+  {
+    "event_id": "evt_0007",
+    "co_id": "sha256:1111...",
+    "type": "auto_accept",
+    "from_state": "EvidenceSubmitted",
+    "to_state": "Fulfilled",
+    "actor_did": "did:opc:protocol:auto",
+    "timestamp": "2027-01-08T17:40:00+08:00",
+    "payload_hash": "sha256:9999...",
+    "prev_event_hash": "sha256:evt0006hash...",
+    "seq": 7,
+    "signature": {
+      "alg": "Ed25519",
+      "value": "base64sig7..."
+    }
+  },
+  {
+    "event_id": "evt_0008",
+    "co_id": "sha256:1111...",
+    "type": "settle_receipt",
+    "from_state": "Fulfilled",
+    "to_state": "Settled",
+    "actor_did": "did:opc:psp:channelA",
+    "timestamp": "2027-01-08T17:41:00+08:00",
+    "payload_hash": "sha256:8888...",
+    "prev_event_hash": "sha256:evt0007hash...",
+    "seq": 8,
+    "signature": {
+      "alg": "Ed25519",
+      "value": "base64sig8..."
+    }
+  }
+]

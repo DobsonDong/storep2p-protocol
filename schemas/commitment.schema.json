@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storep2p.example/schemas/commitment.schema.json",
+  "title": "Commitment Object (CO)",
+  "description": "StoreP2P 承诺对象：商业的最小数据包。co_id = H(canonical(body))，本 schema 描述 body 部分。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version", "parties", "deliverables", "window", "certainty",
+    "liability", "evidence_spec", "verification", "settlement", "dispute",
+    "idempotency_key", "nonce"
+  ],
+  "properties": {
+    "protocol_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$", "description": "协议语义化版本，如 0.1" },
+    "parties": {
+      "type": "array", "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["did", "role"],
+        "properties": {
+          "did": { "type": "string", "description": "主体 DID" },
+          "role": { "type": "string", "enum": ["requester", "provider", "subcontractor", "verifier", "witness"] },
+          "legal_entity_ref": { "type": "string", "description": "法人/实名绑定凭证引用（哈希）" },
+          "liability_cap": { "type": "object", "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } } }
+        }
+      }
+    },
+    "deliverables": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["schema", "qty"],
+        "properties": {
+          "schema": { "type": "string", "description": "内容 JSON Schema 引用或媒体类型" },
+          "qty": { "type": "number" },
+          "acceptance_predicate": { "type": "string", "description": "机器可判定表达式，或人工验收政策引用" }
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "required": ["start", "deadline"],
+      "properties": {
+        "geo": { "type": "string", "description": "地理围栏：H3 单元或围栏哈希" },
+        "start": { "type": "string", "format": "date-time" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "timezone": { "type": "string" },
+        "service_radius_m": { "type": "number" }
+      }
+    },
+    "certainty": {
+      "type": "object",
+      "required": ["tier"],
+      "properties": {
+        "tier": { "type": "string", "enum": ["D0", "D1", "D2"], "description": "D0 确定性承诺 / D1 风险限额 / D2 担保" },
+        "bond_ref": { "type": "string" },
+        "utilization": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "liability": {
+      "type": "object",
+      "required": ["cap"],
+      "properties": {
+        "refund_rules": { "type": "array", "items": { "type": "string" } },
+        "redo_rules": { "type": "array", "items": { "type": "string" } },
+        "cap": { "type": "object", "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } } },
+        "dispute_ref": { "type": "string" }
+      }
+    },
+    "evidence_spec": {
+      "type": "object",
+      "required": ["items"],
+      "properties": {
+        "items": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "type": "string", "enum": ["photo", "signature", "sensor", "attestation", "zk_proof", "document"] },
+              "schema": { "type": "string" },
+              "owner": { "type": "string", "description": "责任人 DID 或角色" },
+              "deadline": { "type": "string", "format": "date-time" }
+            }
+          }
+        },
+        "privacy_level": { "type": "string", "enum": ["public", "counterparty", "attester", "private"] }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": ["level", "challenge_window_s"],
+      "properties": {
+        "level": { "type": "string", "enum": ["L0", "L1", "L2", "L3"] },
+        "verifier_set": { "type": "array", "items": { "type": "string" } },
+        "quorum": { "type": "integer", "minimum": 0 },
+        "challenge_window_s": { "type": "integer", "minimum": 0 },
+        "sampling_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "fraud_proof_rules": { "type": "string", "description": "欺诈证明规则引用" }
+      }
+    },
+    "settlement": {
+      "type": "object",
+      "required": ["psp_ref", "split"],
+      "properties": {
+        "psp_ref": { "type": "string", "description": "持牌支付通道引用（协议不持有资金）" },
+        "split": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["to", "bps"],
+            "properties": {
+              "to": { "type": "string", "description": "DID 或账户引用" },
+              "bps": { "type": "integer", "minimum": 0, "maximum": 10000 }
+            }
+          }
+        },
+        "milestones": { "type": "array", "items": { "type": "string" } },
+        "escrow_ref": { "type": "string", "description": "持牌托管引用（仅引用，不持有）" }
+      }
+    },
+    "dispute": {
+      "type": "object",
+      "required": ["tiers"],
+      "properties": {
+        "tiers": { "type": "array", "items": { "type": "string", "enum": ["auto_rule", "community_mediation", "third_party_arbitration", "judicial"] } },
+        "timeouts_s": { "type": "array", "items": { "type": "integer" } },
+        "default_rule": { "type": "string", "description": "缺席裁决规则" }
+      }
+    },
+    "parent_ref": { "type": "string", "description": "父承诺哈希 ‖ 子节点索引（子承诺必填）" },
+    "supersedes": { "type": "string", "description": "被本承诺替代的旧版本哈希" },
+    "idempotency_key": { "type": "string" },
+    "nonce": { "type": "integer" },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}

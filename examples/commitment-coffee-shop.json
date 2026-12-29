@@ -1,0 +1,58 @@
+{
+  "protocol_version": "0.1",
+  "parties": [
+    { "did": "did:opc:merchant:7f3a...", "role": "requester", "legal_entity_ref": "vc:legal:sha256:1a2b...", "liability_cap": { "amount": 500, "currency": "CNY" } },
+    { "did": "did:opc:node:91c2...", "role": "provider", "legal_entity_ref": "vc:legal:sha256:3c4d...", "liability_cap": { "amount": 2000, "currency": "CNY" } }
+  ],
+  "deliverables": [
+    { "schema": "https://storep2p.example/schemas/marketing-bundle.json", "qty": 1, "acceptance_predicate": "pred:all([photo>=12, video>=1, copy>=3, delivered_on_time])" }
+  ],
+  "window": {
+    "geo": "h3:8928308280fffff",
+    "start": "2026-12-30T09:00:00+08:00",
+    "deadline": "2027-01-05T18:00:00+08:00",
+    "timezone": "Asia/Shanghai",
+    "service_radius_m": 3000
+  },
+  "certainty": { "tier": "D1", "bond_ref": "bond:sha256:9e8f...", "utilization": 0.4 },
+  "liability": {
+    "refund_rules": ["partial_refund_if_evidence_incomplete"],
+    "redo_rules": ["redo_once_within_72h"],
+    "cap": { "amount": 2000, "currency": "CNY" },
+    "dispute_ref": "dispute:default-v1"
+  },
+  "evidence_spec": {
+    "items": [
+      { "type": "photo", "schema": "image/jpeg", "owner": "provider", "deadline": "2027-01-05T20:00:00+08:00" },
+      { "type": "signature", "schema": "signature/acceptance", "owner": "requester", "deadline": "2027-01-06T20:00:00+08:00" }
+    ],
+    "privacy_level": "counterparty"
+  },
+  "verification": {
+    "level": "L1",
+    "verifier_set": [],
+    "quorum": 0,
+    "challenge_window_s": 259200,
+    "sampling_rate": 0.1,
+    "fraud_proof_rules": "fp:default-v1"
+  },
+  "settlement": {
+    "psp_ref": "psp:licensed-channel:A",
+    "split": [
+      { "to": "did:opc:node:91c2...", "bps": 8000 },
+      { "to": "did:opc:node:sub1...", "bps": 1200 },
+      { "to": "did:opc:community:local", "bps": 300 },
+      { "to": "did:opc:verify-pool", "bps": 500 }
+    ],
+    "milestones": ["content_done", "shoot_done", "delivery_done"],
+    "escrow_ref": "escrow:psp:sha256:77aa..."
+  },
+  "dispute": {
+    "tiers": ["auto_rule", "community_mediation", "third_party_arbitration", "judicial"],
+    "timeouts_s": [86400, 259200, 604800, 0],
+    "default_rule": "respondent_default_loses"
+  },
+  "idempotency_key": "coffee-shop-new-launch-2026-12-001",
+  "nonce": 1,
+  "created_at": "2026-12-29T10:00:00+08:00"
+}

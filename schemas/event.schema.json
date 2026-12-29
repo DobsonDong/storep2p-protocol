@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storep2p.example/schemas/event.schema.json",
+  "title": "Commitment State Event",
+  "description": "StoreP2P 承诺状态事件：状态只能由签名事件推进，事件按哈希链串接。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id", "co_id", "type", "from_state", "to_state",
+    "actor_did", "timestamp", "payload_hash", "prev_event_hash", "seq", "signature"
+  ],
+  "properties": {
+    "event_id": { "type": "string" },
+    "co_id": { "type": "string", "description": "承诺对象内容寻址标识：H(canonical(body))" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "create", "quote", "confirm", "lock", "start", "submit_evidence",
+        "accept", "auto_accept", "challenge", "adjudicate", "settle_receipt",
+        "compensate", "cancel", "expire", "close"
+      ]
+    },
+    "from_state": { "type": "string", "enum": ["Draft", "Quoted", "Confirmed", "Locked", "InProgress", "EvidenceSubmitted", "Fulfilled", "Settled", "Disputed", "Compensated", "Cancelled", "Expired", "Closed", "None"] },
+    "to_state": { "type": "string", "enum": ["Draft", "Quoted", "Confirmed", "Locked", "InProgress", "EvidenceSubmitted", "Fulfilled", "Settled", "Disputed", "Compensated", "Cancelled", "Expired", "Closed"] },
+    "actor_did": { "type": "string" },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "payload_hash": { "type": "string", "description": "事件载荷（证据包、裁决书、回执等）的哈希" },
+    "prev_event_hash": { "type": "string", "description": "同一承诺上一事件的哈希；首事件为 co_id" },
+    "seq": { "type": "integer", "minimum": 1 },
+    "mandate_ref": { "type": "string", "description": "若由 AI 代理发起：委托链 / 能力令牌引用（AMC）" },
+    "signature": {
+      "type": "object",
+      "required": ["alg", "value"],
+      "properties": {
+        "alg": { "type": "string", "enum": ["Ed25519", "SM2"] },
+        "value": { "type": "string" }
+      }
+    }
+  }
+}
