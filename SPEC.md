@@ -1,190 +1,192 @@
-# StoreP2P 协议规范（v0.1 草案）
+# StoreP2P Protocol Specification (v0.1 draft)
 
-> 状态：**草案 · 开放讨论中**。本文件是社区共创的主战场。
-> 标注 `【待定】` 的条目见第 14 节“未决问题”，欢迎通过 RFC Issue 提出方案。
+> Status: **draft · open for discussion**. This document is the main place to co-create.
+> Items marked `TBD` are listed in §14 *Open Questions* — propose solutions via RFC issue.
 
-## 目录
+中文版：[SPEC.zh-CN.md](SPEC.zh-CN.md)
 
-1. 概述与设计公理
-2. 术语
-3. L0 身份与信任根
-4. L1 代理授权链（AMC）
-5. L2 承诺对象（CO）
-6. L2 承诺图（CG）
-7. 状态机与事件
-8. L3 证据与乐观履约证明（OPoF）
-9. L4 商业透明日志（VCL）
-10. L5 结算与争议
-11. 安全模型
-12. 隐私与数据最小化
-13. 版本化与一致性测试
-14. 未决问题（Open Questions）
+## Contents
+
+1. Overview & Design Axioms
+2. Terminology
+3. L0 Identity & Trust Root
+4. L1 Agent Mandate Chain (AMC)
+5. L2 Commitment Object (CO)
+6. L2 Commitment Graph (CG)
+7. State Machine & Events
+8. L3 Evidence & Optimistic Proof of Fulfillment (OPoF)
+9. L4 Verifiable Commercial Log (VCL)
+10. L5 Settlement & Dispute
+11. Security Model
+12. Privacy & Data Minimization
+13. Versioning & Conformance Testing
+14. Open Questions
 
 ---
 
-## 1. 概述与设计公理
+## 1. Overview & Design Axioms
 
-StoreP2P 是**履约与责任层**协议：定义“商业承诺”如何被表达、签名、拆解、验证、结算与追责。协议不持有资金、不发行代币、不依赖公链。
+StoreP2P is a protocol for the **Fulfillment & Liability Layer**: it defines how a commercial commitment is expressed, signed, decomposed, verified, settled and enforced. The protocol never holds funds, issues tokens, or depends on a public chain.
 
-### 设计公理
+### Design axioms
 
-| 编号 | 公理 | 含义 |
+| ID | Axiom | Meaning |
 |---|---|---|
-| A1 | 承诺是唯一一等公民 | 所有商业动作都表达为承诺对象的创建或状态事件 |
-| A2 | 可验证优先 | 进入信誉计算的每个断言必须附可验证证据；不可验证的断言不参与信誉 |
-| A3 | 默认成立、异常挑战 | 验证成本只在争议时发生（乐观验证） |
-| A4 | 责任沿授权链回溯 | 任何 AI 发起的动作必须能追溯到具名主体的签名授权 |
-| A5 | 数据最小化 | 日志只存哈希与事件类型，原文加密留在节点；可证明而不泄露 |
-| A6 | 退出权 | 节点可导出全部事件与证明，迁移社区不损失信誉 |
+| A1 | Commitment is the only first-class citizen | Every commercial action is a commitment creation or a state event |
+| A2 | Verifiability first | Every claim entering reputation must carry verifiable evidence; unverifiable claims do not count |
+| A3 | Presumed valid, challenged on exception | Verification cost is paid only on dispute (optimistic verification) |
+| A4 | Liability traces back along the mandate chain | Any AI-initiated action must trace to a named principal's signed authorization |
+| A5 | Data minimization | The log stores only hashes and event types; raw payloads stay encrypted at nodes — provable without leaking |
+| A6 | Right to exit | A node can export all events and proofs; migrating communities never loses reputation |
 
-### 协议栈
+### Protocol stack
 
 ```
-应用层  接入 / 消费智能网关 / 节点工作台 / 社区运营后台
-L5     结算与争议   Settlement & Dispute
-L4     日志与发现   Log & Discovery（VCL、见证人、联邦发现）
-L3     证据与验证   PoF（证据规格、乐观验证、挑战、保证金）
-L2     承诺层       Commitment（CO、CG、状态机事件）
-L1     代理授权     Mandate（可衰减能力令牌、责任链、撤销）
-L0     身份与信任根 Identity（DID、VC、法人绑定、密钥恢复）
+Application   Access / intent gateway / node workbench / community console
+L5            Settlement & Dispute
+L4            Log & Discovery (VCL, witnesses, federation)
+L3            Evidence & Verification (PoF: evidence spec, optimistic verification, challenge, bond)
+L2            Commitment (CO, CG, state-machine events)
+L1            Agent Mandate (attenuable capability tokens, liability chain, revocation)
+L0            Identity & Trust Root (DID, VC, legal-entity binding, key recovery)
 ```
 
-横切面：密码双栈（SM2/SM3 + Ed25519/SHA-256）、隐私（选择性披露 / ZK）、一致性测试与治理。
+Cross-cutting: dual crypto stack (SM2/SM3 + Ed25519/SHA-256), privacy (selective disclosure / ZK), conformance testing & governance.
 
-![协议栈](docs/images/fig1_stack.png)
+![Protocol stack](docs/images/fig1_stack.png)
 
 ---
 
-## 2. 术语
+## 2. Terminology
 
-| 术语 | 释义 |
+| Term | Definition |
 |---|---|
-| CO | 承诺对象（Commitment Object）：内容寻址、签名的结构化承诺 |
-| CG | 承诺图（Commitment Graph）：由子承诺构成的 DAG |
-| VCL | 商业透明日志（Verifiable Commercial Log）：Merkle 日志 + 见证人 |
-| OPoF | 乐观履约证明（Optimistic Proof of Fulfillment） |
-| AMC | 代理授权链（Agent Mandate Chain） |
-| Mandate | 可衰减能力令牌，定义 AI 代理的权限边界与责任归属 |
-| 检查点 | 日志树头的签名快照，是验证的锚点 |
-| 包含证明 | 证明某事件在检查点覆盖的日志中 |
-| 一致性证明 | 证明新检查点是旧检查点的追加扩展 |
-| 欺诈证明 | 挑战者提交的反证材料 |
-| 见证人 | 对检查点联签并互相八卦的第三方 |
-| 可衰减令牌 | 派生时权限只减不增的能力令牌（macaroon/biscuit 类） |
-| JCS | JSON Canonicalization Scheme（RFC 8785） |
+| CO | Commitment Object: a content-addressed, signed structured commitment |
+| CG | Commitment Graph: a DAG of sub-commitments |
+| VCL | Verifiable Commercial Log: Merkle log + witnesses |
+| OPoF | Optimistic Proof of Fulfillment |
+| AMC | Agent Mandate Chain |
+| Mandate | An attenuable capability token defining an AI agent's scope and liability |
+| Checkpoint | A signed snapshot of the log tree head; the anchor of verification |
+| Inclusion proof | Proves an event is included in the log covered by a checkpoint |
+| Consistency proof | Proves a new checkpoint extends a previous one |
+| Fraud proof | Counter-evidence submitted by a challenger |
+| Witness | A third party that co-signs checkpoints and gossips them |
+| Attenuable token | A capability token whose derivations can only narrow (macaroon / biscuit style) |
+| JCS | JSON Canonicalization Scheme (RFC 8785) |
 
 ---
 
-## 3. L0 身份与信任根
+## 3. L0 Identity & Trust Root
 
-- 节点身份：DID（`did:opc` 方法或兼容 `did:web`），绑定法人 / 实名凭证（VC）。
-- 凭证类型（建议）：
-  - `OpcNodeCredential`：节点资质、技能目录、服务半径
-  - `LegalEntityBinding`：DID ↔ 法人 / 个体户 / 实名主体
-  - `VerifierCredential`：专业验证节点资质
-- 密钥：支持 SM2 与 Ed25519 双栈；密钥轮换以签名事件形式记录。
-- 密钥恢复：阈值恢复（社区持恢复份额）【待定：份额数量与托管边界】。
-- 撤销：撤销列表入 VCL 日志（见第 9 节）。
+- Node identity: DID (`did:opc` method or `did:web`-compatible), bound to a legal-entity / real-name credential (VC).
+- Suggested credential types:
+  - `OpcNodeCredential`: qualifications, skill catalog, service radius
+  - `LegalEntityBinding`: DID ↔ legal entity / sole proprietorship / natural person
+  - `VerifierCredential`: professional verifier qualification
+- Keys: SM2 and Ed25519 dual stack; key rotation recorded as signed events.
+- Key recovery: threshold recovery (community holds recovery shares) `TBD: share count & custody boundaries`.
+- Revocation: revocation lists are recorded in the VCL (§9).
 
 ---
 
-## 4. L1 代理授权链（AMC）
+## 4. L1 Agent Mandate Chain (AMC)
 
-AI 的每一次商业动作都携带一条可验证的委托链：`root（自然人/法人）→ agent key → action`。
+Every AI commercial action carries a verifiable delegation chain: `root (person/legal entity) → agent key → action`.
 
-### 4.1 Mandate 令牌
+### 4.1 Mandate token
 
-可衰减能力令牌（macaroon / biscuit 类），由主体根密钥签名，派生时**只减不增**：
+An attenuable capability token (macaroon / biscuit style), signed by the principal's root key; derivations may only **narrow**:
 
-| 字段 | 含义 |
+| Field | Meaning |
 |---|---|
-| `issuer` | 授权主体 DID |
-| `agent_key` | 代理公钥 |
-| `scope` | `can_quote` / `can_offer` / `can_sign`（可组合、可收窄） |
-| `amount_cap` | 单笔 / 周期金额上限 |
-| `counterparty_restriction` | 对手方限制（信誉阈值 / 白名单） |
-| `time_window` | 有效时间窗 |
-| `evidence_obligations` | 必须附带的证据类型 |
-| `tool_whitelist` | 允许调用的工具 |
-| `liable_party` | 责任归属主体（授权主体） |
-| `agent_operator` | Agent 运营者（若由第三方运营） |
-| `revocation_ref` | 撤销列表引用 |
+| `issuer` | DID of the authorizing principal |
+| `agent_key` | Agent public key |
+| `scope` | `can_quote` / `can_offer` / `can_sign` (composable, narrowing only) |
+| `amount_cap` | Per-transaction / periodic amount cap |
+| `counterparty_restriction` | Counterparty restriction (reputation threshold / allowlist) |
+| `time_window` | Validity window |
+| `evidence_obligations` | Evidence types that must accompany actions |
+| `tool_whitelist` | Tools the agent may call |
+| `liable_party` | Party that bears liability (the principal) |
+| `agent_operator` | Operator of the agent (if third-party operated) |
+| `revocation_ref` | Reference to the revocation list |
 
-### 4.2 校验规则
+### 4.2 Verification rules
 
-- 任何验证方离线可验“该动作在授权范围内”：逐级检查签名链、衰减单调性、时间窗、金额与对手方约束。
-- **越权动作无法形成有效签名事件**——协议层强制，而非文档约束。
-- 撤销：撤销事件入日志；被撤销的 mandate 之后产生的 action 事件一律无效。
+- Anyone can verify offline that "the action is within the authorized scope": check the signature chain, attenuation monotonicity, time window, amount and counterparty constraints.
+- **An out-of-scope action cannot form a valid signed event** — enforced by the protocol, not by policy documents.
+- Revocation: revocation events go into the log; any action event after revocation of its mandate is invalid.
 
 ---
 
-## 5. L2 承诺对象（CO）
+## 5. L2 Commitment Object (CO)
 
-承诺对象是协议的最小数据包。内容寻址：`co_id = H(canonical(body))`。
+The Commitment Object is the smallest packet of the protocol. Content addressing: `co_id = H(canonical(body))`.
 
-### 5.1 结构
+### 5.1 Structure
 
 ```
 CO = ( P, G, W, A, R ; E, V, S, D ) + meta
 ```
 
-| 字段 | 含义 | 结构化要点 |
+| Field | Meaning | Structured essentials |
 |---|---|---|
-| **P** 主体 | 承诺各方 | `parties[]`：DID + 角色 + 法人/实名绑定引用 + 责任上限 `liability_cap` |
-| **G** 标的与验收 | 交付什么、怎么算合格 | `deliverables[]`：内容 schema（JSON Schema）、数量、`acceptance_predicate`（机器可判定表达式或人工验收政策引用） |
-| **W** 时空窗口 | 在哪、何时 | 地理围栏（H3 单元 / 围栏哈希）、起止时间、时区、服务半径 |
-| **A** 确定性等级 | 承诺的确定性 | D0 确定性承诺 / D1 风险限额 / D2 担保；保证金引用、担保额度利用率 |
-| **R** 违约与赔付 | 违约怎么办 | 退款规则、重做规则、补偿上限、争议路径引用 |
-| **E** 证据规格 | 拿什么证明 | 必备证据清单（照片/签名/传感器/见证/零知识证明）、责任人、时限、隐私级别 |
-| **V** 验证策略 | 谁来验、怎么验 | 验证等级 L0/L1/L2、验证者集合与法定人数、挑战窗口、抽样率、欺诈证明规则 |
-| **S** 结算规则 | 钱怎么走 | 持牌支付通道引用、分账比例、里程碑、托管引用（仅引用，不持有） |
-| **D** 争议路径 | 争议怎么办 | 分层路径（自动规则→社区调解→第三方仲裁→司法）、各层时限、缺席裁决规则 |
-| **meta** | 版本与引用 | 协议版本、`parent_ref`、`supersedes`、幂等键、`nonce`、创建时间 |
+| **P** Parties | Who commits | `parties[]`: DID + role + legal-entity binding ref + liability cap |
+| **G** Deliverables & acceptance | What, and what counts as done | `deliverables[]`: content schema (JSON Schema), quantity, `acceptance_predicate` (machine-checkable expression or reference to a human acceptance policy) |
+| **W** Window | Where and when | Geofence (H3 cell / fence hash), start/deadline, timezone, service radius |
+| **A** Certainty | How certain the commitment is | D0 firm / D1 risk-limited / D2 guaranteed; bond ref, guarantee utilization |
+| **R** Breach & remedy | What happens on breach | Refund rules, redo rules, compensation cap, dispute path ref |
+| **E** Evidence spec | What proves it | Required evidence list (photo/signature/sensor/attestation/ZK), owner, deadline, privacy level |
+| **V** Verification policy | Who verifies, how | Level L0/L1/L2, verifier set & quorum, challenge window, sampling rate, fraud-proof rules |
+| **S** Settlement rule | How money moves | Licensed PSP ref, split ratios, milestones, escrow ref (reference only, never custody) |
+| **D** Dispute path | What happens on dispute | Tiers (auto rule → community mediation → third-party arbitration → judicial), timeouts, default-judgment rule |
+| **meta** | Version & refs | Protocol version, `parent_ref`, `supersedes`, idempotency key, `nonce`, created_at |
 
-JSON Schema：见 [`schemas/commitment.schema.json`](schemas/commitment.schema.json)；示例：见 [`examples/commitment-coffee-shop.json`](examples/commitment-coffee-shop.json)。
+JSON Schema: [`schemas/commitment.schema.json`](schemas/commitment.schema.json) · Example: [`examples/commitment-coffee-shop.json`](examples/commitment-coffee-shop.json)
 
-### 5.2 规范化与哈希
+### 5.2 Canonicalization & hashing
 
-- 规范化：RFC 8785（JCS）或确定性 CBOR。
-- 哈希：SM3（国密）与 SHA-256 双栈。
-- 签名：SM2 与 Ed25519 双栈。
+- Canonicalization: RFC 8785 (JCS) or deterministic CBOR.
+- Hash: SM3 (Chinese national standard) and SHA-256 dual stack.
+- Signature: SM2 and Ed25519 dual stack.
 
 ---
 
-## 6. L2 承诺图（CG）
+## 6. L2 Commitment Graph (CG)
 
-复杂需求由主承接方拆解为子承诺。子承诺是带哈希指针的子节点：
+Complex demands are decomposed by the primary provider into sub-commitments. A sub-commitment is a child node with a hash pointer:
 
 ```
 parent_ref = H(CO_parent) ‖ index
 ```
 
-![承诺图](docs/images/fig2_graph.png)
+![Commitment graph](docs/images/fig2_graph.png)
 
-### 四条不变量
+### Four invariants
 
-| 编号 | 不变量 | 含义 |
+| ID | Invariant | Meaning |
 |---|---|---|
-| I1 | 主责不转移 | 对消费者的义务始终在主承诺，子承诺只划分内部分工 |
-| I2 | 证据可递归 | 父承诺提交的证据可引用子承诺已验收的证据哈希；验收方沿哈希链验到日志检查点即可 |
-| I3 | 条件结算 | 子承诺里程碑可绑定“父承诺对应里程碑已收款”，由持牌分账渠道执行 |
-| I4 | 图可隐私 | 图结构可只暴露哈希骨架（协作拓扑证明），细节按需披露 |
+| I1 | Primary liability never transfers | Obligations to the customer stay on the parent commitment; sub-commitments only divide internal work |
+| I2 | Evidence is recursively referenceable | Parent evidence may reference accepted child-evidence hashes; verifying up the hash chain to the log checkpoint suffices |
+| I3 | Conditional settlement | A child milestone can be bound to "parent milestone paid", executed by the licensed split channel |
+| I4 | Graph-level privacy | The graph may expose only a hash skeleton (collaboration-topology proof); details disclosed on demand |
 
-### A2A 映射（传输层无关）
+### A2A mapping (transport-agnostic)
 
-| A2A 概念 | StoreP2P 语义 |
+| A2A concept | StoreP2P semantics |
 |---|---|
-| Agent Card | 节点能力描述 |
-| Task | 子承诺 |
-| Message | 要约 / 反要约事件 |
+| Agent Card | Node capability description |
+| Task | Sub-commitment |
+| Message | Offer / counter-offer event |
 
 ---
 
-## 7. 状态机与事件
+## 7. State Machine & Events
 
-状态只能由签名事件推进。每个事件按哈希链串接，幂等键与序号拒绝重放与乱序。
+State can only advance via signed events. Events are chained by hash; idempotency keys and sequence numbers reject replays and reordering.
 
-### 7.1 事件结构
+### 7.1 Event structure
 
 ```json
 {
@@ -202,170 +204,170 @@ parent_ref = H(CO_parent) ‖ index
 }
 ```
 
-JSON Schema：见 [`schemas/event.schema.json`](schemas/event.schema.json)。
+JSON Schema: [`schemas/event.schema.json`](schemas/event.schema.json)
 
-### 7.2 状态迁移表
+### 7.2 State transition table
 
-| 状态 | 触发事件 | 允许角色 | 前置条件 | 超时 / 异常 |
+| State | Trigger event | Allowed actor | Precondition | Timeout / exception |
 |---|---|---|---|---|
-| 草稿 Draft | `create` | 需求方 / 网关 | 字段完整 | 7 天未报价→过期 |
-| 已报价 Quoted | `quote` | 节点 | 在 G/W 内 | 24 小时未确认→失效 |
-| 已确认 Confirmed | `confirm` | 需求方 | 报价有效 | — |
-| 已锁定 Locked | `lock` | 系统（额度冻结/托管） | 确认 + 资金或额度可用 | 失败→取消 |
-| 执行中 InProgress | `start` | 节点 | 已锁定 | 超过 deadline→违约分支 |
-| 证据已提交 EvidenceSubmitted | `submit_evidence` | 节点 | 证据符合 E | 窗口届满无挑战→自动成立 |
-| 已验收 Fulfilled | `accept` / `auto` | 需求方 / 自动规则 | 无挑战或挑战败诉 | — |
-| 已结算 Settled | `settle_receipt` | 持牌 PSP 回执 | 已验收 | 失败重试→人工 |
-| 争议 Disputed | `challenge` | 任何有权方（交保证金） | 在挑战窗口内 | 超时→缺席裁决 |
-| 补偿 Compensated | `adjudicate` | 仲裁方 | 裁决生效 | — |
-| 取消 Cancelled | `cancel` | 双方一致 / 超时 | 未进入执行 | — |
-| 关闭 Closed | `close` | 系统 | 终态 | — |
+| Draft | `create` | Requester / gateway | Fields complete | No quote in 7 days → Expired |
+| Quoted | `quote` | Node | Within G/W | Not confirmed in 24h → invalid |
+| Confirmed | `confirm` | Requester | Quote valid | — |
+| Locked | `lock` | System (quota freeze / escrow) | Confirmed + funds or quota available | Failure → Cancelled |
+| InProgress | `start` | Node | Locked | Past deadline → breach branch |
+| EvidenceSubmitted | `submit_evidence` | Node | Evidence matches E | Window closes without challenge → auto Fulfilled |
+| Fulfilled | `accept` / `auto` | Requester / auto rule | No challenge or challenge lost | — |
+| Settled | `settle_receipt` | Licensed PSP receipt | Fulfilled | Failure → retry → manual |
+| Disputed | `challenge` | Any entitled party (posts bond) | Within challenge window | Timeout → default judgment |
+| Compensated | `adjudicate` | Arbitrator | Ruling effective | — |
+| Cancelled | `cancel` | Mutual / timeout | Not yet in execution | — |
+| Closed | `close` | System | Terminal state | — |
 
 ---
 
-## 8. L3 证据与乐观履约证明（OPoF）
+## 8. L3 Evidence & Optimistic Proof of Fulfillment (OPoF)
 
-PoF 是**可被推翻的断言**：发布证据即断言履约；挑战窗口内无人提交欺诈证明，断言成立；有人挑战，进入裁决。
+PoF is a **falsifiable claim**: posting evidence asserts fulfillment; if no fraud proof is submitted within the challenge window, the claim stands; if challenged, it goes to adjudication.
 
-![乐观履约证明](docs/images/fig3_pof.png)
+![Optimistic PoF](docs/images/fig3_pof.png)
 
-### 8.1 流程
+### 8.1 Flow
 
-1. 履约方在窗口内提交符合 E 规格的证据包，哈希入日志；
-2. 开启挑战窗口 T（按金额分级，见 8.3）；
-3. 挑战者交保证金并提交欺诈证明（如轨迹与到场冲突、证据元数据矛盾、对方否认签名）；
-4. 裁决：自动规则 → 社区仲裁 → 第三方仲裁；败诉方扣保证金，部分奖励挑战者（bounty）；
-5. 通过后发出结算指令，由持牌渠道执行。
+1. The provider submits an evidence bundle conforming to E within the window; its hash enters the log;
+2. Challenge window T opens (tiered by amount, see 8.3);
+3. A challenger posts a bond and submits a fraud proof (e.g. trajectory conflicts with attendance, metadata contradiction, counterparty denies signature);
+4. Adjudication: auto rule → community arbitration → third-party arbitration; the loser's bond is slashed, part of it rewards the challenger (bounty);
+5. On passing, a settlement instruction is issued and executed by the licensed channel.
 
-### 8.2 验证等级
+### 8.2 Verification levels
 
-| 等级 | 方式 |
+| Level | Method |
 |---|---|
-| L0 | 双方签收（自助） |
-| L1 | 轻验证：消费者确认 + 时空签名 / 传感器见证 |
-| L2 | 重验证：专业验证节点到场——**验证本身是一份带赔付上限的子承诺** |
-| L3 | 抽样复核：审计节点随机复查 |
+| L0 | Both parties sign off (self-service) |
+| L1 | Light verification: consumer confirmation + spatio-temporal signature / sensor attestation |
+| L2 | Heavy verification: a professional verifier visits on site — **verification is itself a sub-commitment with a liability cap** |
+| L3 | Sampling review: audit nodes re-inspect randomly |
 
-### 8.3 挑战窗口与保证金【待定：参数分级】
+### 8.3 Challenge windows & bonds `TBD: parameter tiers`
 
-| 金额档 | 挑战窗口 T |
+| Amount tier | Challenge window T |
 |---|---|
-| ≤ ¥200 | 24 小时 |
-| ¥200–2000 | 72 小时 |
-| > ¥2000 | 7 天 + 抽样复核 |
+| ≤ ¥200 | 24 hours |
+| ¥200–2000 | 72 hours |
+| > ¥2000 | 7 days + sampling review |
 
-经济学约束：`欺诈期望收益 ≤ 保证金 × 被挑战概率 + 信誉损失`；`验证成本 < 争议期望损失`。
+Economic constraint: `expected fraud gain ≤ bond × probability of being challenged + reputation loss`; `verification cost < expected dispute loss`.
 
-### 8.4 激励
+### 8.4 Incentives
 
-- 从交易服务费划出验证预算（建议 1%–3%）。
-- 只奖励证据质量、及时性与“抓到造假”，不奖励“好评”本身。
-
----
-
-## 9. L4 商业透明日志（VCL）
-
-![商业透明日志](docs/images/fig4_log.png)
-
-### 9.1 记录与结构
-
-- 全局追加型 Merkle 日志，可按社区分片。
-- 每条记录只含：承诺哈希、事件类型、时间、最少元数据。原文加密留在节点。
-- 签名检查点（checkpoint）：每 N 分钟发布树头。
-
-### 9.2 证明
-
-- **包含证明**：某事件在检查点覆盖的日志中。
-- **一致性证明**：新检查点是旧检查点的追加扩展。
-
-### 9.3 见证人
-
-- 社区运营者、验证节点、审计方甚至竞对平台均可做见证人。
-- 对检查点联签并互相八卦（gossip）；发现分叉即广播“不一致证明”（equivocation proof）。
-- 结论：底座不能伪造、篡改或选择性删除历史，只能“扣留”；扣留由响应时限 SLA 与见证人超时告警检测。
-
-### 9.4 信誉的可验证计算
-
-- 评分函数 `f`（如 `rep_v1`）开源、版本化。
-- 任何第三方取某 DID 的事件集合 + Merkle 证明即可复算信誉。
-- 跨社区信誉 = 各社区权重加权的 `f` 输出，权重公开。
-- 【待定】`f` 的反共谋设计（共同邻居惩罚、互刷团检测）。
-
-### 9.5 与公链的区别
-
-无代币、无共识挖矿、无资金流转；只是可验证数据结构 + 签名；可私有部署、可联盟运营。
+- A verification budget (suggested 1%–3%) is carved out of the transaction service fee.
+- Reward evidence quality, timeliness and "catching fraud" — never reward "positive reviews" themselves.
 
 ---
 
-## 10. L5 结算与争议
+## 9. L4 Verifiable Commercial Log (VCL)
 
-### 10.1 结算
+![Verifiable Commercial Log](docs/images/fig4_log.png)
 
-- 协议只产出**结算指令事件**（引用 `co_id`、S 规则与验收事件哈希）。
-- 持牌 PSP 执行并回写**结算回执事件**。
-- 不碰资金、不做二清；分账比例在 PSP 侧预先冻结；支持里程碑分账、父子条件分账与争议冻结。
+### 9.1 Records & structure
 
-### 10.2 争议
+- An append-only Merkle log, shardable by community.
+- Each record holds only: commitment hash, event type, time, minimal metadata. Raw payloads stay encrypted at nodes.
+- Signed checkpoints: tree heads published every N minutes.
 
-| 层级 | 方式 | 时限 |
+### 9.2 Proofs
+
+- **Inclusion proof**: an event is in the log covered by a checkpoint.
+- **Consistency proof**: a new checkpoint extends a previous one.
+
+### 9.3 Witnesses
+
+- Community operators, verifier nodes, auditors — even competing platforms — may act as witnesses.
+- They co-sign checkpoints and gossip them; a fork triggers an equivocation proof broadcast.
+- Conclusion: the base cannot forge, tamper with, or selectively delete history; it can only withhold — and withholding is detected by response-time SLAs and witness timeout alerts.
+
+### 9.4 Verifiable reputation
+
+- The scoring function `f` (e.g. `rep_v1`) is open-source and versioned.
+- Anyone can recompute a DID's reputation from its event set + Merkle proofs.
+- Cross-community reputation = weighted `f` outputs, with published weights.
+- `TBD`: anti-collusion design of `f` (common-neighbor penalty, collusion-ring detection).
+
+### 9.5 Difference from a public chain
+
+No tokens, no mining, no fund flows; just verifiable data structures + signatures; deployable privately or as a consortium.
+
+---
+
+## 10. L5 Settlement & Dispute
+
+### 10.1 Settlement
+
+- The protocol only emits a **settlement instruction event** (referencing `co_id`, the S rule, and the acceptance event hash).
+- A licensed PSP executes it and writes back a **settlement receipt event**.
+- No fund custody, no "second clearing"; split ratios are pre-frozen at the PSP; milestone splits, parent-child conditional splits and dispute freezes are supported.
+
+### 10.2 Dispute
+
+| Tier | Method | Timeout |
 |---|---|---|
-| 1 | 自动规则裁决 | 【待定】 |
-| 2 | 社区调解 | 【待定】 |
-| 3 | 第三方仲裁 | 【待定】 |
-| 4 | 司法程序 | 依法律 |
+| 1 | Auto-rule adjudication | TBD |
+| 2 | Community mediation | TBD |
+| 3 | Third-party arbitration | TBD |
+| 4 | Judicial process | per law |
 
-缺席裁决规则由 CO 的 D 字段声明。
+The default-judgment rule is declared in the CO's D field.
 
 ---
 
-## 11. 安全模型
+## 11. Security Model
 
-| 威胁 | 表现 | 对策 |
+| Threat | Manifestation | Countermeasure |
 |---|---|---|
-| 女巫与刷单 | 多账号互刷履约与信誉 | 实名/法人绑定 · 保证金 · 抽样复核 · 互刷团图分析 · 信誉反共谋 |
-| 验证者串谋受贿 | 假验证 | 随机抽签 · 验证者保证金 · 欺诈 bounty · 轮换 |
-| 日志运营方作恶 | 分叉、隐藏、割裂视图 | 见证人联签 · 八卦 · 一致性证明 · SLA 超时告警 |
-| 密钥丢失或被盗 | 小微主体最易发生 | 阈值恢复 · 设备绑定 · 轮换事件 · 紧急冻结 |
-| 重放与乱序 | 重复结算、状态错乱 | nonce · 幂等键 · 单调序号 · 事件哈希链 |
-| 提示注入越权 | 外部内容诱导 AI 越权 | Mandate 硬边界：越权动作无法形成有效签名事件 |
-| 隐私泄露 | 位置、联系方式、证据外泄 | 哈希上日志 · 加密载荷 · 选择性披露 · 留存期限 |
-| 平台停服 | 无法访问清单与历史 | 节点可导出 · 日志副本由见证人重建 |
-| 清单投毒 | 虚假能力或位置 | 签名事件 · 挑战期 · 社区下架权 |
+| Sybil & fake orders | Multi-account self-dealing to farm reputation | Real-name/legal binding · bonds · sampling review · collusion-ring graph analysis · anti-collusion reputation |
+| Verifier collusion/bribery | Fake verification | Random draw · verifier bonds · fraud bounty · rotation |
+| Log operator misbehavior | Forks, hiding, split views | Witness co-signing · gossip · consistency proofs · SLA timeout alerts |
+| Key loss/theft | Most common for micro-businesses | Threshold recovery · device binding · rotation events · emergency freeze |
+| Replay & reordering | Double settlement, corrupted state | nonce · idempotency key · monotonic sequence · event hash chain |
+| Prompt-injection escalation | External content steering the AI | Mandate hard boundary: out-of-scope actions cannot form valid signed events |
+| Privacy leakage | Location, contact, evidence leaks | Hashes on log · encrypted payloads · selective disclosure · retention limits |
+| Platform shutdown | No access to listings or history | Node-side export · witness-held replicas · open export |
+| Listing poisoning | Fake capabilities or locations | Signed events · challenge period · community takedown |
 
 ---
 
-## 12. 隐私与数据最小化
+## 12. Privacy & Data Minimization
 
-- **证据承诺**：日志只存哈希，原文加密留在节点。
-- **选择性披露**：SD-JWT VC 类凭证按需披露字段。
-- **零知识时空证明**：证明“在围栏内、时间窗内”而不暴露精确位置。
-- **零知识信誉证明**：如“近 90 天 ≥5 笔完成、0 争议”，不暴露交易对手。
-- **数据分级与留存期限**：位置、联系方式、证据原文分级管理。
-
----
-
-## 13. 版本化与一致性测试
-
-- 语义化版本；扩展字段使用命名空间；向后兼容规则【待定】。
-- 一致性测试：参考实现 + 测试向量 + 互操作测试（conformance suite）。
-- 第三方实现通过测试才能宣称“StoreP2P 兼容”。
-- 治理：协议变更走 RFC 流程（见 [GOVERNANCE.md](GOVERNANCE.md)）。
+- **Evidence commitments**: the log stores hashes only; raw data stays encrypted at nodes.
+- **Selective disclosure**: SD-JWT VC-style credentials disclose fields on demand.
+- **Zero-knowledge spatio-temporal proofs**: prove "inside the fence, within the window" without exposing exact location.
+- **Zero-knowledge reputation proofs**: e.g. "≥5 completions in 90 days, 0 disputes" without exposing counterparties.
+- **Data classification & retention**: location, contact info and raw evidence are managed by tier.
 
 ---
 
-## 14. 未决问题（Open Questions）
+## 13. Versioning & Conformance Testing
 
-以下问题**故意留白**，欢迎提 RFC：
+- Semantic versioning; extension fields use namespaces; backward-compatibility rules `TBD`.
+- Conformance: reference implementation + test vectors + interoperability suite.
+- A third-party implementation may claim "StoreP2P compatible" only after passing the suite.
+- Governance: protocol changes follow the RFC process (see [GOVERNANCE.md](GOVERNANCE.md)).
 
-| # | 问题 | 状态 |
+---
+
+## 14. Open Questions
+
+These are **intentionally left open** — RFCs welcome:
+
+| # | Question | Status |
 |---|---|---|
-| Q1 | 日志分片与跨分片一致性：分片间 checkpoint 如何互认？ | 开放 |
-| Q2 | 见证人激励机制：见证人如何分成？最低配置是多少？ | 开放 |
-| Q3 | 信誉评分函数 `rep_v1`：公式、衰减、反共谋（共同邻居惩罚） | 开放 |
-| Q4 | 挑战窗口与保证金的分级参数（按金额 / 品类 / 等级） | 开放 |
-| Q5 | 国密（SM2/SM3）与国际密码双栈的编码与算法协商 | 开放 |
-| Q6 | 与 A2A / 支付宝 ACT / 银联框架 / AP2 的字段映射表 | 开放 |
-| Q7 | 争议层级与司法程序的衔接；缺席裁决规则 | 开放 |
-| Q8 | 零知识时空证明 / 信誉证明的电路与性能预算 | 开放 |
-| Q9 | 接受判定的机器可判定表达式语言（acceptance_predicate DSL） | 开放 |
-| Q10 | 账本外证据原文的存储、可用性与撤回（被遗忘权）设计 | 开放 |
+| Q1 | Log sharding & cross-shard consistency: how do shard checkpoints recognize each other? | Open |
+| Q2 | Witness incentives: how do witnesses share revenue? What is the minimum configuration? | Open |
+| Q3 | Reputation function `rep_v1`: formula, decay, anti-collusion (common-neighbor penalty) | Open |
+| Q4 | Challenge-window and bond tiers (by amount / category / level) | Open |
+| Q5 | Dual crypto stack: encoding and algorithm negotiation for SM2/SM3 + international algorithms | Open |
+| Q6 | Field mapping with A2A / Alipay ACT / UnionPay framework / AP2 | Open |
+| Q7 | Linking dispute tiers to judicial process; default-judgment rules | Open |
+| Q8 | ZK spatio-temporal / reputation proofs: circuits and performance budget | Open |
+| Q9 | The machine-checkable expression language for `acceptance_predicate` (DSL) | Open |
+| Q10 | Off-log evidence storage, availability and withdrawal (right to erasure) | Open |

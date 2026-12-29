@@ -1,30 +1,30 @@
-# 路线图（Roadmap）
+# Roadmap
 
-## 协议演进
+## Protocol evolution
 
-| 版本 | 目标 | 关键交付 |
+| Version | Goal | Key deliverables |
 |---|---|---|
-| **v0.1 草案（当前）** | 五原语定形，开放讨论 | SPEC.md、CO/Event JSON Schema、示例、建设提案 |
-| **v0.2** | 关闭未决问题（Q1–Q10 中优先项） | 信誉评分 rep_v1 草案、挑战窗口参数表、字段映射表（A2A / ACT / 银联 / AP2） |
-| **v0.3** | 一致性测试 | 测试向量 v0、校验器、参考实现（社区发起） |
-| **v0.5** | 单社区试点验证 | 试点反馈修订、SDK |
-| **v1.0** | 正式冻结 | 向后兼容保证、认证流程 |
+| **v0.1 draft (current)** | Shape the five primitives; open discussion | SPEC.md, CO/Event JSON Schemas, examples, proposal |
+| **v0.2** | Close priority open questions (Q1–Q10) | Reputation `rep_v1` draft, challenge-window parameter table, field-mapping table (A2A / ACT / UnionPay / AP2) |
+| **v0.3** | Conformance | Test vectors v0, validator, reference implementation (community-led) |
+| **v0.5** | Validated in a single-community pilot | Revisions from pilot feedback, SDK |
+| **v1.0** | Frozen | Backward-compatibility guarantees, certification process |
 
-## 与试点阶段的对应
+## Mapping to pilot stages
 
-| 试点阶段 | 时间 | 协议对应 |
+| Pilot stage | Time | Protocol counterpart |
 |---|---|---|
-| 阶段 0 · 协议冻结 | 第 0–1 月 | v0.1 → 冻结门（一致性测试通过才进试点） |
-| 阶段 1 · 单社区闭环 | 第 1–3 月 | v0.2；VCL 单节点 + 1 见证人；L0/L1 验证 |
-| 阶段 2 · 协作与验证 | 第 4–6 月 | v0.3–v0.5；承诺图、乐观 PoF、L2 验证、跨社区信誉复算 |
-| 阶段 3 · 联邦与开放 | 第 7–12 月 | v1.0 冻结；联邦发现、见证人网络、第三方接入 |
+| Stage 0 · Protocol freeze | Month 0–1 | v0.1 → freeze gate (no pilot entry without passing conformance) |
+| Stage 1 · Single-community loop | Month 1–3 | v0.2; VCL single node + 1 witness; L0/L1 verification |
+| Stage 2 · Collaboration & verification | Month 4–6 | v0.3–v0.5; commitment graph, optimistic PoF, L2 verification, cross-community reputation recomputation |
+| Stage 3 · Federation & openness | Month 7–12 | v1.0 frozen; federation discovery, witness network, third-party access |
 
-## 社区共创优先项（欢迎认领）
+## Community priorities (claim one!)
 
-- [ ] 信誉评分函数 `rep_v1`（含反共谋）
-- [ ] 挑战窗口 / 保证金参数分级表
-- [ ] 与 A2A、支付宝 ACT、银联框架、AP2 的字段映射
-- [ ] 一致性测试向量与校验脚本
-- [ ] 参考实现（TS / Python / Go 任一）
-- [ ] 零知识时空证明 / 信誉证明的电路草案
-- [ ] 英文版 SPEC
+- [ ] Reputation function `rep_v1` (with anti-collusion)
+- [ ] Challenge-window / bond parameter tiers
+- [ ] Field mapping with A2A, Alipay ACT, UnionPay framework, AP2
+- [ ] Conformance test vectors and validator scripts
+- [ ] Reference implementation (TS / Python / Go)
+- [ ] Circuit drafts for ZK spatio-temporal / reputation proofs
+- [ ] Chinese version of SPEC (exists: SPEC.zh-CN.md — keep in sync!)

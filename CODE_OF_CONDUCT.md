@@ -1,23 +1,23 @@
-# 行为准则（Code of Conduct）
+# Code of Conduct
 
-本项目致力于提供一个开放、友善、专业的协作环境。
+This project is committed to an open, friendly and professional collaboration environment.
 
-## 我们期待
+## We expect
 
-- 就事论事：讨论技术方案，不攻击个人
-- 建设性批评：指出问题时给出理由与替代方案
-- 尊重不同背景与经验水平的参与者
-- 尊重隐私：不公开他人的个人信息与未公开的商业信息
+- Focus on the technical matter, not on people
+- Constructive criticism: give reasons and alternatives
+- Respect participants of different backgrounds and experience levels
+- Respect privacy: never publish others' personal or undisclosed commercial information
 
-## 不可接受
+## Unacceptable
 
-- 人身攻击、骚扰、歧视性言论
-- 发布他人隐私或机密信息
-- 恶意刷屏、钓鱼、蓄意破坏讨论
-- 任何违法或违背公序良俗的内容
+- Personal attacks, harassment, discriminatory speech
+- Publishing others' private or confidential information
+- Spamming, trolling, or deliberately disrupting discussions
+- Any illegal or anti-social content
 
-## 执行
+## Enforcement
 
-发现问题请通过 Issue 或私下联系维护者报告。维护者可对违规行为采取警告、删除内容、限制参与等措施。
+Report issues via an Issue or privately to the maintainers. Maintainers may warn, remove content or restrict participation.
 
-本准则参考开源社区通行实践制定，最终解释权归维护者团队。
+This code is based on common open-source community practice; final interpretation rests with the maintainers.

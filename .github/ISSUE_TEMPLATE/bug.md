@@ -1,12 +1,12 @@
 ---
-name: 文档 / Schema 问题
-about: 错别字、示例错误、Schema 语法或校验问题
+name: Doc / schema issue
+about: Typos, wrong examples, JSON Schema syntax or validation problems
 title: ""
 labels: bug
 ---
 
-**位置**：<!-- 文件 + 章节 / 行 -->
+**Location**: <!-- file + section / line -->
 
-**问题**：
+**Problem**:
 
-**建议修复**：
+**Suggested fix**:

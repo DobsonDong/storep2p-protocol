@@ -1,44 +1,44 @@
-# 参与贡献（Contributing）
+# Contributing
 
-欢迎参与 StoreP2P 协议的共创！本协议目前处于 **v0.1 草案** 阶段，任何字段、参数、算法都可以讨论。
+Welcome to co-create StoreP2P! The protocol is a **v0.1 draft** — any field, parameter or algorithm is open for discussion.
 
-## 三种参与方式
+## Three ways to participate
 
-### 1. 讨论（Discussions / Issue）
-对某个原语、字段或安全模型有想法，直接开 Issue 或 Discussion。
+### 1. Discuss (Discussions / Issues)
+Open an Issue or Discussion about any primitive, field or security-model question.
 
-### 2. 提 RFC（推荐用于协议变更）
-涉及**协议语义**的变更（新增/修改字段、状态机、参数、算法、消息类型），请使用 **RFC Issue 模板**：
+### 2. Submit an RFC (preferred for protocol changes)
+For **semantic** changes (new/modified fields, state machine, parameters, algorithms, message types), use the **RFC issue template**:
 
-1. 标题格式：`RFC: <一句话描述>`
-2. 内容包含：动机 / 现状 / 提案 / 兼容性影响 / 备选方案 / 未决问题
-3. 讨论期：**至少 14 天**，期间维护者与社区给出意见
-4. 结论：达成共识 → 合入 SPEC；有分歧 → 由技术委员会（见 GOVERNANCE.md）表决
+1. Title: `RFC: <one-line summary>`
+2. Include: Motivation / Current state / Proposal / Compatibility impact / Alternatives / Open questions
+3. Discussion period: **at least 14 days**
+4. Outcome: consensus → merge into SPEC; disagreement → TSC vote (see GOVERNANCE.md)
 
-### 3. 直接 PR（适用于编辑性修改）
-错别字、表述优化、补充示例、修复 JSON Schema 语法——直接提 PR 即可。
+### 3. Direct PR (for editorial changes)
+Typos, wording, extra examples, JSON Schema fixes — just open a PR.
 
-## 提交规范
+## Submission rules
 
-- 每个 PR 聚焦一件事，标题说明改了什么（如 `spec: 明确 challenge_window_s 的最小值`）
-- 修改 `SPEC.md` 时同步检查 `schemas/` 与 `examples/`
-- 示例 JSON 必须通过对应 JSON Schema 校验（draft 2020-12）
-- 提交请带 DCO sign-off：`git commit -s`
-- 较大改动请先开 Issue 对齐，避免白做
+- One concern per PR; title says what changed (e.g. `spec: clarify minimum challenge_window_s`)
+- When editing `SPEC.md`, check `schemas/` and `examples/` in the same PR
+- Example JSON must validate against the corresponding JSON Schema (draft 2020-12)
+- Sign off commits with DCO: `git commit -s`
+- For larger changes, open an Issue first
 
-## 变更分级
+## Change levels
 
-| 级别 | 含义 | 流程 |
+| Level | Meaning | Process |
 |---|---|---|
-| Editorial | 文字、排版、示例 | 直接 PR |
-| Minor | 向后兼容的补充（新可选字段等） | PR + 1 位维护者批准 |
-| Major | 破坏性变更（必填字段、语义变化） | RFC 流程 + 技术委员会批准 |
+| Editorial | Wording, formatting, examples | PR directly |
+| Minor | Backward-compatible additions (new optional fields etc.) | PR + 1 maintainer approval |
+| Major | Breaking changes (required fields, semantics) | RFC + TSC approval |
 
-## 开发环境（参考实现）
+## Development environment (reference implementation)
 
-尚无参考实现。欢迎发起：
-- 一致性测试向量（test vectors）
-- 参考实现（任何语言）
-- Schema 校验器 / SDK
+None yet. Contributions welcome:
+- Conformance test vectors
+- Reference implementation (any language)
+- Schema validators / SDKs
 
-如需新增目录，请在 Issue 中先讨论结构。
+Discuss the layout in an Issue before adding new directories.

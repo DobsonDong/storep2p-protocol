@@ -1,24 +1,24 @@
 ---
-name: RFC 提案
-about: 对协议语义提出变更（字段、状态机、参数、算法、消息类型）
+name: RFC proposal
+about: Propose a semantic change to the protocol (fields, state machine, parameters, algorithms, message types)
 title: "RFC: "
 labels: rfc
 ---
 
-## 动机
-<!-- 解决什么问题？为什么现在需要？ -->
+## Motivation
+<!-- What problem does this solve? Why now? -->
 
-## 现状
-<!-- 当前 SPEC 的相关描述（附章节号） -->
+## Current state
+<!-- Relevant SPEC section(s) and text -->
 
-## 提案
-<!-- 具体怎么改：字段 / 状态迁移 / 参数 / 算法，尽量给出 JSON 示例 -->
+## Proposal
+<!-- The concrete change: fields / transitions / parameters / algorithms, with JSON examples if possible -->
 
-## 兼容性影响
-<!-- 是否破坏现有 CO / Event 的兼容性？属于 Editorial / Minor / Major 哪一级？ -->
+## Compatibility impact
+<!-- Does it break existing CO / Event compatibility? Editorial / Minor / Major? -->
 
-## 备选方案
-<!-- 考虑过哪些其他做法，为什么没选 -->
+## Alternatives
+<!-- Options considered and why rejected -->
 
-## 未决问题
-<!-- 需要社区一起讨论的点 -->
+## Open questions
+<!-- Points for the community to discuss -->
