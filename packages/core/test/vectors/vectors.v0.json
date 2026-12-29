@@ -1,0 +1,367 @@
+{
+  "version": "v0",
+  "note": "Deterministic StoreP2P conformance vectors. Seeds are sha256('storep2p/test-vector/<label>'). Timestamps are 2026-12-29T10:00:00Z + n minutes.",
+  "keys": {
+    "requester": {
+      "seed_hex": "53a9f0c2621c6cedd49891b9ab85b0f669dfb3ca6580607f23ad9c72168e1260",
+      "public_key": "z6MktUBqdQJGDbatUV5CMXBD9kMf9nexFwbNowaVKu3uXqpL",
+      "did": "did:opc:z6MktUBqdQJGDbatUV5CMXBD9kMf9nexFwbNowaVKu3uXqpL"
+    },
+    "provider": {
+      "seed_hex": "909f832ad9cff2b10c686acc14b596fa273245fd4475c628b612c9cc8b0da93e",
+      "public_key": "z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+      "did": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P"
+    },
+    "psp": {
+      "seed_hex": "3a20fb3d41dc2ae5e59c36d0bf2cc858e92c59989821d70ccdd58efef7e43466",
+      "public_key": "z6MkktiqnzaQJT19HgtDWXtFBJxs7RGbFZy9EfTetLPAoBJm",
+      "did": "did:opc:z6MkktiqnzaQJT19HgtDWXtFBJxs7RGbFZy9EfTetLPAoBJm"
+    },
+    "protocol": {
+      "seed_hex": "cf932b19715104a608871e5431bf664bc1f8a66e860693d40129f8ddf87b4c04",
+      "public_key": "z6MkfjDTRaS5LB3JoSc16MDv6q4ZceSSqTz2D42C8geZKtQa",
+      "did": "did:opc:z6MkfjDTRaS5LB3JoSc16MDv6q4ZceSSqTz2D42C8geZKtQa"
+    },
+    "agent": {
+      "seed_hex": "09572afb5100591278be29b9d9e1144323076d395d95aefb51a6b50eeb11df76",
+      "public_key": "z6MknYCLSvGNFUp2NnR1fksoqCigjhNgoWJXHTfykXG672X6",
+      "did": "did:opc:z6MknYCLSvGNFUp2NnR1fksoqCigjhNgoWJXHTfykXG672X6"
+    }
+  },
+  "commitment": {
+    "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+    "body": {
+      "protocol_version": "0.1",
+      "parties": [
+        {
+          "did": "did:opc:z6MktUBqdQJGDbatUV5CMXBD9kMf9nexFwbNowaVKu3uXqpL",
+          "role": "requester",
+          "legal_entity_ref": "vc:legal:sha256:1a2b...",
+          "liability_cap": {
+            "amount": 500,
+            "currency": "CNY"
+          }
+        },
+        {
+          "did": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+          "role": "provider",
+          "legal_entity_ref": "vc:legal:sha256:3c4d...",
+          "liability_cap": {
+            "amount": 2000,
+            "currency": "CNY"
+          }
+        }
+      ],
+      "deliverables": [
+        {
+          "schema": "https://storep2p.example/schemas/marketing-bundle.json",
+          "qty": 1,
+          "acceptance_predicate": "pred:all([photo>=12, video>=1, copy>=3, delivered_on_time])"
+        }
+      ],
+      "window": {
+        "geo": "h3:8928308280fffff",
+        "start": "2026-12-30T09:00:00+08:00",
+        "deadline": "2027-01-05T18:00:00+08:00",
+        "timezone": "Asia/Shanghai",
+        "service_radius_m": 3000
+      },
+      "certainty": {
+        "tier": "D1",
+        "bond_ref": "bond:sha256:9e8f...",
+        "utilization": 0.4
+      },
+      "liability": {
+        "refund_rules": [
+          "partial_refund_if_evidence_incomplete"
+        ],
+        "redo_rules": [
+          "redo_once_within_72h"
+        ],
+        "cap": {
+          "amount": 2000,
+          "currency": "CNY"
+        },
+        "dispute_ref": "dispute:default-v1"
+      },
+      "evidence_spec": {
+        "items": [
+          {
+            "type": "photo",
+            "schema": "image/jpeg",
+            "owner": "provider",
+            "deadline": "2027-01-05T20:00:00+08:00"
+          },
+          {
+            "type": "signature",
+            "schema": "signature/acceptance",
+            "owner": "requester",
+            "deadline": "2027-01-06T20:00:00+08:00"
+          }
+        ],
+        "privacy_level": "counterparty"
+      },
+      "verification": {
+        "level": "L1",
+        "verifier_set": [],
+        "quorum": 0,
+        "challenge_window_s": 259200,
+        "sampling_rate": 0.1,
+        "fraud_proof_rules": "fp:default-v1"
+      },
+      "settlement": {
+        "psp_ref": "psp:licensed-channel:A",
+        "split": [
+          {
+            "to": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+            "bps": 8000
+          },
+          {
+            "to": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P#sub1",
+            "bps": 1200
+          },
+          {
+            "to": "did:opc:community:local",
+            "bps": 300
+          },
+          {
+            "to": "did:opc:verify-pool",
+            "bps": 500
+          }
+        ],
+        "milestones": [
+          "content_done",
+          "shoot_done",
+          "delivery_done"
+        ],
+        "escrow_ref": "escrow:psp:sha256:77aa..."
+      },
+      "dispute": {
+        "tiers": [
+          "auto_rule",
+          "community_mediation",
+          "third_party_arbitration",
+          "judicial"
+        ],
+        "timeouts_s": [
+          86400,
+          259200,
+          604800,
+          0
+        ],
+        "default_rule": "respondent_default_loses"
+      },
+      "idempotency_key": "coffee-shop-new-launch-2026-12-001",
+      "nonce": 1,
+      "created_at": "2026-12-29T10:00:00+08:00"
+    }
+  },
+  "events": [
+    {
+      "event_id": "evt_0001",
+      "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "type": "create",
+      "from_state": "None",
+      "to_state": "Draft",
+      "actor_did": "did:opc:z6MktUBqdQJGDbatUV5CMXBD9kMf9nexFwbNowaVKu3uXqpL",
+      "timestamp": "2026-12-29T10:00:00.000Z",
+      "payload_hash": "sha256:f689deb8ca514d90a7edc51550a262ca585a54d7fc6529b139c9487bf34b3424",
+      "prev_event_hash": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "seq": 1,
+      "signature": {
+        "alg": "Ed25519",
+        "value": "RvYJaXOcukaBVhkrsUxUD7ARqMFQnaWnA9NAcK21m9mgiw4L39MnloqDmuNMBqoSauI9sn2DpIukSMtyKPAfCg"
+      },
+      "event_hash": "sha256:c8ab1c0b683cb7b588626fc85f53a8cf85bbf5ca52e46c9cade84a68437a7b41"
+    },
+    {
+      "event_id": "evt_0002",
+      "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "type": "quote",
+      "from_state": "Draft",
+      "to_state": "Quoted",
+      "actor_did": "did:opc:z6MknYCLSvGNFUp2NnR1fksoqCigjhNgoWJXHTfykXG672X6",
+      "timestamp": "2026-12-29T10:01:00.000Z",
+      "payload_hash": "sha256:920f3e7b0c7818cdda88f6044759945554d653f5cc45e1560dea21590e6afe0d",
+      "prev_event_hash": "sha256:c8ab1c0b683cb7b588626fc85f53a8cf85bbf5ca52e46c9cade84a68437a7b41",
+      "seq": 2,
+      "mandate_ref": "sha256:cd2a4e01ec999f3fa1aa67309ac1b5c5973634a71d1c33d0a06d381e5bf0dedc",
+      "signature": {
+        "alg": "Ed25519",
+        "value": "HljeJ1bRASGdsNr449ZLmvrId5jVr_ZqqR-Kulqo0MN6csl3xZ6HaDw4QdC3X2-dV0z7M9xjhUolQjOmKT3XBg"
+      },
+      "event_hash": "sha256:7db14fb27782bd116d8ebd12914ec272390a6404d6c53742055bcd17aa598490"
+    },
+    {
+      "event_id": "evt_0003",
+      "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "type": "confirm",
+      "from_state": "Quoted",
+      "to_state": "Confirmed",
+      "actor_did": "did:opc:z6MktUBqdQJGDbatUV5CMXBD9kMf9nexFwbNowaVKu3uXqpL",
+      "timestamp": "2026-12-29T10:02:00.000Z",
+      "payload_hash": "sha256:83fde870e4d3a3fcd25516f2fee6f7cb04172e3d2f8d4fa5d05911ed2d8050d2",
+      "prev_event_hash": "sha256:7db14fb27782bd116d8ebd12914ec272390a6404d6c53742055bcd17aa598490",
+      "seq": 3,
+      "signature": {
+        "alg": "Ed25519",
+        "value": "SciiM077e4QehE0uH5vPo5ak2RDLPKz3r2EUdqjIxeCnLCetd3YPrYnWhVAYe1FCUHN7uPHvDDYrmvJma29VBg"
+      },
+      "event_hash": "sha256:f75c02550af20a9b0ef283bfbc9410b54affbdab504a2efb8e577de15a8c9365"
+    },
+    {
+      "event_id": "evt_0004",
+      "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "type": "lock",
+      "from_state": "Confirmed",
+      "to_state": "Locked",
+      "actor_did": "did:opc:z6MkktiqnzaQJT19HgtDWXtFBJxs7RGbFZy9EfTetLPAoBJm",
+      "timestamp": "2026-12-29T10:03:00.000Z",
+      "payload_hash": "sha256:7d24dfdc0bbb4a2de3568f11035df4756926fc4bc09ddd8361de519f23413595",
+      "prev_event_hash": "sha256:f75c02550af20a9b0ef283bfbc9410b54affbdab504a2efb8e577de15a8c9365",
+      "seq": 4,
+      "signature": {
+        "alg": "Ed25519",
+        "value": "FtnKCD5dXAUtRI4ResYV1wkgElkdg8_lei6cbXC0e3VCbgQD1RakrUSSqT-okVtjAeLRr0IpiCa5eW3mbJqxDw"
+      },
+      "event_hash": "sha256:44d21e62653d886d8078a25543f60cce9967577ab17f5bc9f44d73e375e5a82f"
+    },
+    {
+      "event_id": "evt_0005",
+      "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "type": "start",
+      "from_state": "Locked",
+      "to_state": "InProgress",
+      "actor_did": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+      "timestamp": "2026-12-29T10:04:00.000Z",
+      "payload_hash": "sha256:0a095868532ed6ad0b1c42879b87a171139c29e9ed727dc9d03fad609cdd4b72",
+      "prev_event_hash": "sha256:44d21e62653d886d8078a25543f60cce9967577ab17f5bc9f44d73e375e5a82f",
+      "seq": 5,
+      "signature": {
+        "alg": "Ed25519",
+        "value": "pidIjFQ31kqAx02SoqjoqnJ7F2So9TPtGR8CS-bajVdo-JGligipVm0riInm2Hum2HhLo09i5Lb5obX0mT6zAQ"
+      },
+      "event_hash": "sha256:cd5f280a16ad7d8ee7b3cf20159b94bac50aa77744cae54ac8d0e05f4ebf0c63"
+    },
+    {
+      "event_id": "evt_0006",
+      "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "type": "submit_evidence",
+      "from_state": "InProgress",
+      "to_state": "EvidenceSubmitted",
+      "actor_did": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+      "timestamp": "2026-12-29T10:05:00.000Z",
+      "payload_hash": "sha256:de0dee03762ae456bfa31296e4166a2f3fa731a63d761ea8fffe2641f5cd25aa",
+      "prev_event_hash": "sha256:cd5f280a16ad7d8ee7b3cf20159b94bac50aa77744cae54ac8d0e05f4ebf0c63",
+      "seq": 6,
+      "signature": {
+        "alg": "Ed25519",
+        "value": "eFxYHV6rc8t0JvqXfRqxR3VxIXK2CAPfxrpnYiQJcFH7ovlEqYHSCZnF0g8Y5QKBSjNW33xZQeShTJKVqknxCQ"
+      },
+      "event_hash": "sha256:225c15353d62ee26c429b77fea0c1fd593975da0f400283bc85e6fa3aea218f7"
+    },
+    {
+      "event_id": "evt_0007",
+      "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "type": "auto_accept",
+      "from_state": "EvidenceSubmitted",
+      "to_state": "Fulfilled",
+      "actor_did": "did:opc:z6MkfjDTRaS5LB3JoSc16MDv6q4ZceSSqTz2D42C8geZKtQa",
+      "timestamp": "2026-12-29T10:06:00.000Z",
+      "payload_hash": "sha256:557215ba704c6033ebaa9d47d679a0971069f6ba815f03cb838003bcc4302b67",
+      "prev_event_hash": "sha256:225c15353d62ee26c429b77fea0c1fd593975da0f400283bc85e6fa3aea218f7",
+      "seq": 7,
+      "signature": {
+        "alg": "Ed25519",
+        "value": "zvnIdLcbjs8EL6cwt7ZJJOBA4wQRfzjEF0LBfxuhNrwQCyUSYX7JfctyedUnaMnxvIkb67MhRcLN7JnU9Pv3AQ"
+      },
+      "event_hash": "sha256:a0b7cc0686e0ca8ace8759bf5c97ec877a8308956978bdee68c3874115860b96"
+    },
+    {
+      "event_id": "evt_0008",
+      "co_id": "sha256:ce3378cbd8004fb9744556182dd1f8201fc05734c78c95bc23b3e50d9b8eeb87",
+      "type": "settle_receipt",
+      "from_state": "Fulfilled",
+      "to_state": "Settled",
+      "actor_did": "did:opc:z6MkktiqnzaQJT19HgtDWXtFBJxs7RGbFZy9EfTetLPAoBJm",
+      "timestamp": "2026-12-29T10:07:00.000Z",
+      "payload_hash": "sha256:cfcd67a9f6e6a4a88375cf570705e066cca7dec1ece53871a55db95eba76a537",
+      "prev_event_hash": "sha256:a0b7cc0686e0ca8ace8759bf5c97ec877a8308956978bdee68c3874115860b96",
+      "seq": 8,
+      "signature": {
+        "alg": "Ed25519",
+        "value": "NURY6m9fX7KFG5l3GD40CXh8GfDrcT6nis5tlXnS_UC9BX0h1S0viPCMViyv0DXpK85sI0X6dvac7reMxGZxBw"
+      },
+      "event_hash": "sha256:18c505e2f7fe9a2900642fd6cecc6d41b6aee5fe7997eebffef6032493cdc6f2"
+    }
+  ],
+  "mandate": {
+    "signed": {
+      "mandate": {
+        "issuer": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+        "agent_key": "z6MknYCLSvGNFUp2NnR1fksoqCigjhNgoWJXHTfykXG672X6",
+        "scope": [
+          "can_quote",
+          "can_offer",
+          "can_sign"
+        ],
+        "amount_cap": {
+          "amount": 5000,
+          "currency": "CNY"
+        },
+        "time_window": {
+          "not_before": "2026-12-01T00:00:00.000Z",
+          "not_after": "2027-01-31T00:00:00.000Z"
+        },
+        "liable_party": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+        "agent_operator": "did:opc:zOperatorExample"
+      },
+      "caveats": [],
+      "chain": [
+        "f6ddb14fb6826a8cee56e15fb15f811bdcc1c0cc1c9e87b39d9ebb604c60b9ed"
+      ],
+      "signature": {
+        "alg": "Ed25519",
+        "value": "cNQFmADxEmLkuAF53-APNMrliYgC5vs9n-XIcMln6O_xxpFO_1LBlrcRAYyX0wtXwNtotTbS79-C-JxbqE8OAA"
+      }
+    },
+    "ref": "sha256:cd2a4e01ec999f3fa1aa67309ac1b5c5973634a71d1c33d0a06d381e5bf0dedc",
+    "attenuated": {
+      "mandate": {
+        "issuer": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+        "agent_key": "z6MknYCLSvGNFUp2NnR1fksoqCigjhNgoWJXHTfykXG672X6",
+        "scope": [
+          "can_quote",
+          "can_offer",
+          "can_sign"
+        ],
+        "amount_cap": {
+          "amount": 5000,
+          "currency": "CNY"
+        },
+        "time_window": {
+          "not_before": "2026-12-01T00:00:00.000Z",
+          "not_after": "2027-01-31T00:00:00.000Z"
+        },
+        "liable_party": "did:opc:z6MkfKvTr3SW9mi9amBivQTx9XjhpJKM4UM7WjKRchaBVd8P",
+        "agent_operator": "did:opc:zOperatorExample"
+      },
+      "caveats": [
+        {
+          "kind": "scope",
+          "value": [
+            "can_quote"
+          ]
+        }
+      ],
+      "chain": [
+        "f6ddb14fb6826a8cee56e15fb15f811bdcc1c0cc1c9e87b39d9ebb604c60b9ed",
+        "5941fb614ddb3cb7a67eeeb1a83eb52959a333509d38ee0de2e90483fb880f8c"
+      ],
+      "signature": {
+        "alg": "Ed25519",
+        "value": "cNQFmADxEmLkuAF53-APNMrliYgC5vs9n-XIcMln6O_xxpFO_1LBlrcRAYyX0wtXwNtotTbS79-C-JxbqE8OAA"
+      }
+    }
+  }
+}
